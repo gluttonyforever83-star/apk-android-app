@@ -18,9 +18,12 @@ class CatService : Service() {
     private val spawn = object : Runnable {
         override fun run() {
             val m = resources.displayMetrics
-            val s = m.widthPixels / 3
+            val s = Random.nextInt(m.widthPixels / 5, m.widthPixels / 3)
             val view = ImageView(this@CatService).apply {
-                setImageResource(R.drawable.cat); setBackgroundColor(-1); setPadding(6, 36, 6, 6)
+                setImageResource(R.drawable.cat)
+                rotation = Random.nextInt(-25, 26).toFloat()
+                scaleX = 0f; scaleY = 0f
+                animate().scaleX(0.85f).scaleY(0.85f).setDuration(250).start()
             }
             val p = WindowManager.LayoutParams(s, s,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -32,8 +35,8 @@ class CatService : Service() {
             p.y = Random.nextInt(m.heightPixels - s)
             wm.addView(view, p)
             cats.addLast(view)
-            if (cats.size > 40) wm.removeView(cats.removeFirst())
-            handler.postDelayed(this, 300)
+            if (cats.size > if (IconService.instance != null) 8 else 25) wm.removeView(cats.removeFirst())
+            handler.postDelayed(this, 450)
         }
     }
 
@@ -51,11 +54,13 @@ class CatService : Service() {
             .build())
         player = MediaPlayer.create(this, R.raw.song).apply { isLooping = true; start() }
         handler.post(spawn)
+        IconService.active = true
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         handler.removeCallbacks(spawn)
+        IconService.active = false
         cats.forEach { wm.removeView(it) }
         cats.clear()
         player?.release()
