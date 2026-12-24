@@ -51,8 +51,7 @@ class IconService : AccessibilityService() {
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT)
             getSystemService(WindowManager::class.java).addView(it, p)
             overlay = it
@@ -83,6 +82,7 @@ class IconService : AccessibilityService() {
     }
 
     private class CatsView(context: Context) : View(context) {
+        init { setBackgroundColor(Color.TRANSPARENT); setLayerType(View.LAYER_TYPE_HARDWARE, null) }
         var icons: List<Rect> = emptyList()
         private val cat = BitmapFactory.decodeResource(resources, R.drawable.cat)
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG)

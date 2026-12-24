@@ -18,9 +18,11 @@ class CatService : Service() {
     private val spawn = object : Runnable {
         override fun run() {
             val m = resources.displayMetrics
-            val s = Random.nextInt(m.widthPixels / 5, m.widthPixels / 3)
+            val s = Random.nextInt((m.widthPixels / 5).coerceAtLeast(1), (m.widthPixels / 3).coerceAtLeast((m.widthPixels / 5).coerceAtLeast(1) + 1))
             val view = ImageView(this@CatService).apply {
                 setImageResource(R.drawable.cat)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                background = android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)
                 rotation = Random.nextInt(-25, 26).toFloat()
                 scaleX = 0f; scaleY = 0f
                 animate().scaleX(0.85f).scaleY(0.85f).setDuration(250).start()
@@ -35,8 +37,8 @@ class CatService : Service() {
             p.y = Random.nextInt(m.heightPixels - s)
             wm.addView(view, p)
             cats.addLast(view)
-            if (cats.size > if (IconService.instance != null) 8 else 25) wm.removeView(cats.removeFirst())
-            handler.postDelayed(this, 450)
+            if (cats.size > if (IconService.instance != null) 8 else 18) wm.removeView(cats.removeFirst())
+            handler.postDelayed(this, 650)
         }
     }
 
